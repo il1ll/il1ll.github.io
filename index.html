@@ -16,7 +16,7 @@
     <link rel="icon" type="image/png" href="Photos/Logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.15.1/devicon.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&family=Vazirmatn:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
     <link rel="stylesheet" href="style.css">
     <script src="vendor/material-color-utilities.min.js"></script>
@@ -341,7 +341,11 @@
     <input type="file" id="themeFileInput" accept=".json,application/json" hidden>
 
     <div class="lyrics-fullscreen" id="lyricsFullscreen" role="dialog" aria-modal="true" aria-label="Lyrics" hidden>
-        <img class="lyrics-fs-backdrop" id="lyricsFsBackdrop" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+        <div class="lyrics-fs-bg" id="lyricsFsBackdrop" aria-hidden="true">
+            <img class="Front" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+            <img class="Back" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+            <img class="BackCenter" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+        </div>
         <button class="theme-icon-btn lyrics-fs-close" id="lyricsFsClose" type="button" aria-label="Close fullscreen lyrics">
             <span class="material-symbols-outlined">close_fullscreen</span>
         </button>

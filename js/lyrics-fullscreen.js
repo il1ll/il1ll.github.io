@@ -2,7 +2,9 @@ let lyricsFullscreenOpen = false;
 
 function updateLyricsFullscreenInfo(spotifyData) {
     document.getElementById('lyricsFsArt').src = spotifyData.album_art_url;
-    document.getElementById('lyricsFsBackdrop').src = spotifyData.album_art_url;
+    document.querySelectorAll('#lyricsFsBackdrop img').forEach(layer => {
+        layer.src = spotifyData.album_art_url;
+    });
     document.getElementById('lyricsFsTrack').textContent = spotifyData.song;
     document.getElementById('lyricsFsArtist').textContent = spotifyData.artist;
 }

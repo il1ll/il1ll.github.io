@@ -13,3 +13,9 @@
 - **Discord:** [@coder.gg](https://discord.com/users/1099039269391171765)  
 - **Telegram:** [@codergg](https://t.me/codergg)  
 - **TikTok:** [@coder.gg](https://tiktok.com/@coder.gg)
+
+## credits
+
+**special thanks**
+- Lyrics rendering and animation are based on [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics) by Spikerko (AGPL-3.0)
+- Spring physics ported from [spr](https://github.com/Fraktality/spr) by Fraktality (MIT)
