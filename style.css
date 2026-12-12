@@ -2248,44 +2248,16 @@ html.lyrics-fs-open {
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
+}
+
+.lyrics-fs-bg canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.lyrics-fs-bg canvas.no-canvas-filter {
     filter: saturate(2.5) brightness(0.65);
-}
-
-.lyrics-fs-bg img {
-    position: absolute;
-    width: 200%;
-    aspect-ratio: 1;
-    border-radius: 100em;
-    object-fit: cover;
-    filter: blur(40px);
-    will-change: transform;
-    animation: lyrics-fs-bg-rotate 35s linear infinite;
-}
-
-.lyrics-fs-bg .Front {
-    top: 0;
-    right: 0;
-    z-index: 2;
-}
-
-.lyrics-fs-bg .Back {
-    bottom: 0;
-    left: 0;
-    z-index: 1;
-    animation-direction: reverse;
-}
-
-.lyrics-fs-bg .BackCenter {
-    top: -20%;
-    right: -50%;
-    z-index: 0;
-    width: 300%;
-    animation-direction: reverse;
-}
-
-@keyframes lyrics-fs-bg-rotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
 }
 
 .lyrics-fs-close.theme-icon-btn {
@@ -2446,9 +2418,6 @@ html.lyrics-fs-open {
         right: 12px;
     }
 
-    .lyrics-fs-bg img {
-        width: 300%;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2456,9 +2425,6 @@ html.lyrics-fs-open {
         scroll-behavior: auto;
     }
 
-    .lyrics-fs-bg img {
-        animation: none;
-    }
 }
 
 .theme-scrim {
