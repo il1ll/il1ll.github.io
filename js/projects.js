@@ -3,6 +3,123 @@ let currentFilter = 'all';
 let currentSort = 'newest';
 let allProjects = [];
 
+const GITHUB_USER = 'il1ll';
+const GITHUB_CACHE_KEY = 'github-projects-v1';
+const GITHUB_CACHE_TTL = 10 * 60 * 1000;
+const GITHUB_LANGUAGE_MAP = {
+    'Shell': 'bash',
+    'Batchfile': 'batch',
+    'JavaScript': 'javascript',
+    'TypeScript': 'typescript',
+    'HTML': 'html',
+    'CSS': 'css',
+    'Python': 'python',
+    'PHP': 'php',
+    'Lua': 'lua',
+    'Java': 'java',
+    'Kotlin': 'kotlin'
+};
+const GITHUB_LANGUAGES_CACHE_KEY = 'github-languages-v1';
+
+function mapGithubRepo(repo, languages) {
+    const tech = [];
+    const addTech = (value) => {
+        if (value && !tech.includes(value)) tech.push(value);
+    };
+    const repoLanguages = languages && languages.length ? languages : (repo.language ? [repo.language] : []);
+    repoLanguages.forEach((language) => addTech(GITHUB_LANGUAGE_MAP[language] || language.toLowerCase()));
+    (repo.topics || []).forEach((topic) => addTech(topic === 'js' ? 'javascript' : topic));
+
+    const homepage = (repo.homepage || '').trim();
+    let live = homepage || null;
+    if (!live && repo.has_pages) live = `https://${GITHUB_USER}.github.io/${repo.name}/`;
+
+    return {
+        title: repo.name,
+        description: repo.description || '',
+        tech,
+        source: repo.html_url,
+        live,
+        created: Date.parse(repo.created_at) || 0
+    };
+}
+
+function isShownRepo(repo) {
+    const name = repo.name.toLowerCase();
+    return !repo.fork
+        && !repo.private
+        && !name.startsWith('.')
+        && name !== `${GITHUB_USER}.github.io`.toLowerCase()
+        && name !== GITHUB_USER.toLowerCase();
+}
+
+function readGithubCache(allowStale) {
+    try {
+        const cached = JSON.parse(localStorage.getItem(GITHUB_CACHE_KEY));
+        if (cached && Array.isArray(cached.repos) && (allowStale || Date.now() - cached.time < GITHUB_CACHE_TTL)) {
+            return cached.repos;
+        }
+    } catch (error) {}
+    return null;
+}
+
+async function fetchGithubProjects() {
+    let repos = readGithubCache(false);
+    if (!repos) {
+        try {
+            const response = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=created`, {
+                headers: { Accept: 'application/vnd.github+json' }
+            });
+            if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+            repos = await response.json();
+            try {
+                localStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify({ time: Date.now(), repos }));
+            } catch (error) {}
+        } catch (error) {
+            console.error('Failed to load GitHub projects:', error);
+            repos = readGithubCache(true) || [];
+        }
+    }
+    const shownRepos = repos.filter(isShownRepo);
+    const languages = await fetchRepoLanguages(shownRepos);
+    return shownRepos.map((repo) => mapGithubRepo(repo, languages[repo.name]));
+}
+
+async function fetchRepoLanguages(repos) {
+    let cache = {};
+    try {
+        cache = JSON.parse(localStorage.getItem(GITHUB_LANGUAGES_CACHE_KEY)) || {};
+    } catch (error) {}
+
+    const result = {};
+    await Promise.all(repos.map(async (repo) => {
+        const cached = cache[repo.name];
+        if (cached && cached.pushed === repo.pushed_at && Array.isArray(cached.languages)) {
+            result[repo.name] = cached.languages;
+            return;
+        }
+        try {
+            const response = await fetch(repo.languages_url, { headers: { Accept: 'application/vnd.github+json' } });
+            if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+            const data = await response.json();
+            const languages = Object.keys(data).sort((a, b) => data[b] - data[a]);
+            cache[repo.name] = { pushed: repo.pushed_at, languages };
+            result[repo.name] = languages;
+        } catch (error) {
+            if (cached && Array.isArray(cached.languages)) result[repo.name] = cached.languages;
+        }
+    }));
+
+    const shownNames = new Set(repos.map((repo) => repo.name));
+    Object.keys(cache).forEach((name) => {
+        if (!shownNames.has(name)) delete cache[name];
+    });
+    try {
+        localStorage.setItem(GITHUB_LANGUAGES_CACHE_KEY, JSON.stringify(cache));
+    } catch (error) {}
+    return result;
+}
+
 function getProjectsPerPage() {
     if (window.innerWidth >= 1200) return 6;
     if (window.innerWidth >= 768) return 4;
@@ -79,14 +196,7 @@ async function initializePagination() {
     const nextBtn = document.getElementById('nextBtn');
     const pageInfo = document.getElementById('pageInfo');
 
-    try {
-        const response = await fetch('projects.json');
-        const projectsData = await response.json();
-        allProjects = projectsData;
-    } catch (error) {
-        console.error('Failed to load projects:', error);
-        allProjects = [];
-    }
+    allProjects = await fetchGithubProjects();
 
     prevBtn.addEventListener('click', () => {
         if (currentPage > 1) {
@@ -117,10 +227,10 @@ function getFilteredAndSortedProjects() {
         });
     }
 
-    if (currentSort === 'newest') {
-        projects.sort((a, b) => b.id - a.id);
+    if (currentSort === 'oldest') {
+        projects.sort((a, b) => a.created - b.created);
     } else {
-        projects.sort((a, b) => a.id - b.id);
+        projects.sort((a, b) => b.created - a.created);
     }
 
     return projects;
@@ -144,7 +254,7 @@ function updateProjectsDisplay() {
         const title = document.createElement('h3');
         title.textContent = project.title;
         const description = document.createElement('p');
-        description.textContent = project.description;
+        description.textContent = project.description || 'No description yet :)';
         const techList = document.createElement('div');
         techList.className = 'project-tech';
         const links = document.createElement('div');
@@ -179,6 +289,7 @@ function updateProjectsDisplay() {
                     image.src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${iconName}/${iconName}-original.svg`;
                     image.alt = tech;
                     image.title = tech;
+                    image.onerror = () => chip.remove();
                     chip.appendChild(image);
                 }
                 techList.appendChild(chip);

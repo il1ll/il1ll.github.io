@@ -34,36 +34,71 @@ function initializeNavigation() {
 
     menuToggle.addEventListener('click', toggleMenu);
 
+    const sections = [...navLinks]
+        .map(link => document.getElementById(link.getAttribute('data-section')))
+        .filter(Boolean);
+    const scrollOffset = 100;
+    let lockedSection = null;
+    let unlockTimer = null;
+    let scrollFrame = null;
+
+    function setActiveSection(id) {
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('data-section') === id);
+        });
+    }
+
+    function updateActiveFromScroll() {
+        scrollFrame = null;
+        if (lockedSection || !sections.length) return;
+        let current = sections[0].id;
+        sections.forEach(section => {
+            if (section.getBoundingClientRect().top <= scrollOffset + 20) current = section.id;
+        });
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (atBottom && window.scrollY > 0) current = sections[sections.length - 1].id;
+        setActiveSection(current);
+    }
+
+    function unlockAfterScroll() {
+        clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(() => {
+            lockedSection = null;
+        }, 150);
+    }
+
     navLinks.forEach(link => {
         link.addEventListener('click', function (e) {
             e.preventDefault();
             const targetSection = this.getAttribute('data-section');
+            lockedSection = targetSection;
+            setActiveSection(targetSection);
+            clearTimeout(unlockTimer);
+            unlockTimer = setTimeout(() => {
+                lockedSection = null;
+            }, 1200);
             if (targetSection === 'home') {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 const section = document.getElementById(targetSection);
                 if (section) {
-                    const offsetTop = section.offsetTop - 100;
-                    window.scrollTo({ top: offsetTop, behavior: 'smooth' });
+                    const offsetTop = section.getBoundingClientRect().top + window.scrollY - scrollOffset;
+                    window.scrollTo({ top: Math.max(0, offsetTop), behavior: 'smooth' });
                 }
             }
             if (window.innerWidth <= 768) toggleMenu();
         });
     });
 
-    const sectionObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            navLinks.forEach(link => {
-                link.classList.toggle('active', link.getAttribute('data-section') === entry.target.id);
-            });
-        });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-
-    navLinks.forEach(link => {
-        const section = document.getElementById(link.getAttribute('data-section'));
-        if (section) sectionObserver.observe(section);
-    });
+    window.addEventListener('scroll', () => {
+        if (lockedSection) {
+            unlockAfterScroll();
+            return;
+        }
+        if (!scrollFrame) scrollFrame = requestAnimationFrame(updateActiveFromScroll);
+    }, { passive: true });
+    window.addEventListener('resize', updateActiveFromScroll);
+    updateActiveFromScroll();
 }
 
 function updateContainerLayout() {
