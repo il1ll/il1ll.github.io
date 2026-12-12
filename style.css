@@ -3661,6 +3661,10 @@ html.dp-lock {
     background: var(--dp-ring);
 }
 
+.dp-root.dp-themed .dp-top {
+    background: var(--dp-surface) top left / 100% var(--dp-surface-height, 100%) no-repeat;
+}
+
 .dp-head {
     --dp-head-avatar: 80px;
     position: relative;

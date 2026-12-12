@@ -666,6 +666,12 @@ function initializeDiscordProfile() {
     document.body.append(scrim, popout, modal);
 
     const isOpen = (element) => element.classList.contains('open');
+    const surfaceObserver = new ResizeObserver((entries) => {
+        entries.forEach((entry) => {
+            entry.target.style.setProperty('--dp-surface-height', `${entry.target.offsetHeight}px`);
+        });
+    });
+    surfaceObserver.observe(popout);
 
     function renderPopout() {
         const data = dpGetData();
@@ -777,7 +783,9 @@ function initializeDiscordProfile() {
 
         const main = dpEl('section', { class: 'dp-main' }, tabList, panels);
         const close = dpEl('button', { class: 'dp-close theme-icon-btn', type: 'button', 'aria-label': 'Close profile', onclick: closeAll }, dpSymbol('close'));
-        modal.replaceChildren(dpEl('div', { class: 'dp-modal-card' }, close, side, main));
+        const card = dpEl('div', { class: 'dp-modal-card' }, close, side, main);
+        modal.replaceChildren(card);
+        surfaceObserver.observe(card);
         selectTab(dpActiveTab);
     }
 
