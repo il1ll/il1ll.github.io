@@ -591,6 +591,33 @@ body.loaded .projects { transition-delay: 250ms; }
     opacity: 0.2;
 }
 
+.coder-avatar-wrap::before,
+.coder-avatar-wrap::after,
+.coder-avatar {
+    clip-path: var(--app-icon-shape-hover);
+    transition: clip-path var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-spatial),
+        opacity var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+}
+
+.coder-avatar-wrap::after {
+    opacity: 0.2;
+}
+
+.coder-avatar-wrap:hover::before,
+.coder-avatar-wrap:hover::after,
+.coder-avatar-wrap:hover .coder-avatar,
+.coder-avatar-wrap:focus-visible::before,
+.coder-avatar-wrap:focus-visible::after,
+.coder-avatar-wrap:focus-visible .coder-avatar {
+    clip-path: var(--app-icon-shape-active);
+}
+
+.coder-avatar-wrap:active::before,
+.coder-avatar-wrap:active::after,
+.coder-avatar-wrap:active .coder-avatar {
+    clip-path: var(--app-icon-shape-hover);
+}
+
 .nav-name {
     font-family: var(--app-typeface-name);
     font-size: 18px;
