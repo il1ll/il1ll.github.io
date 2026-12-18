@@ -345,6 +345,73 @@ body.loaded .games-section { transition-delay: 150ms; }
 body.loaded .tech-stack { transition-delay: 200ms; }
 body.loaded .projects { transition-delay: 250ms; }
 
+.has-gsap .coder,
+.has-gsap .container,
+.has-gsap .games-section,
+.has-gsap .tech-stack,
+.has-gsap .projects {
+    transition: none;
+}
+
+.has-gsap .project-card {
+    animation: none;
+}
+
+.sr-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.split-word {
+    display: inline-block;
+    white-space: nowrap;
+    perspective: 600px;
+}
+
+.split-char {
+    display: inline-block;
+    transform-origin: 50% 100%;
+}
+
+.scroll-progress {
+    position: fixed;
+    top: 12px;
+    bottom: 12px;
+    right: 0;
+    width: 18px;
+    z-index: 1003;
+    touch-action: none;
+    user-select: none;
+    cursor: url('cursor/Link.png') 4 0, pointer !important;
+}
+
+.scroll-progress.dragging {
+    cursor: url('cursor/Move.png') 15 15, move !important;
+}
+
+.scroll-progress canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+html.has-gsap {
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+}
+
+html.has-gsap::-webkit-scrollbar {
+    display: none;
+    width: 0;
+}
+
 .loading-screen {
     position: fixed;
     inset: 0;
@@ -4626,7 +4693,7 @@ a.dp-connection:focus-visible {
         position: absolute;
         left: 50%;
         bottom: 0;
-        width: min(48px, calc(100% - 24px));
+        width: calc(100% - 32px);
         height: 3px;
         border-radius: 3px 3px 0 0;
         background: var(--md-sys-color-primary);

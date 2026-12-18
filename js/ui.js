@@ -6,6 +6,7 @@ function hideLoadingScreen() {
         document.body.style.opacity = '1';
         document.body.classList.add('loaded');
         window.scrollTo(0, 0);
+        gsapAnimations.playIntro();
     }, 500);
 }
 

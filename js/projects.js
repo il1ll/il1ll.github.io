@@ -159,7 +159,7 @@ function initializeDropdowns() {
             this.classList.add('active');
             currentFilter = filter;
             currentPage = 1;
-            updateProjectsDisplay();
+            showProjectsPage(0);
             filterContent.classList.remove('show');
             filterBtn.classList.remove('active');
         });
@@ -173,7 +173,7 @@ function initializeDropdowns() {
             this.classList.add('active');
             currentSort = sort;
             currentPage = 1;
-            updateProjectsDisplay();
+            showProjectsPage(0);
             sortContent.classList.remove('show');
             sortBtn.classList.remove('active');
         });
@@ -201,7 +201,7 @@ async function initializePagination() {
     prevBtn.addEventListener('click', () => {
         if (currentPage > 1) {
             currentPage--;
-            updateProjectsDisplay();
+            showProjectsPage(-1);
         }
     });
 
@@ -211,11 +211,16 @@ async function initializePagination() {
         const totalPages = Math.ceil(filteredProjects.length / projectsPerPage);
         if (currentPage < totalPages) {
             currentPage++;
-            updateProjectsDisplay();
+            showProjectsPage(1);
         }
     });
 
     updateProjectsDisplay();
+}
+
+function showProjectsPage(direction) {
+    if (typeof gsapAnimations !== 'undefined') gsapAnimations.swapProjects(direction, updateProjectsDisplay);
+    else updateProjectsDisplay();
 }
 
 function getFilteredAndSortedProjects() {
